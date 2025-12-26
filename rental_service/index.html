@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КИБА - Система аренды недвижимости</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>КИБА</h1>
+                <p class="tagline">The best move you'll ever make</p>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Левый небоскребы -->
+            <div class="side-panel left">
+                <div class="skyscraper">🏙️</div>
+                <div class="skyscraper">🌆</div>
+                <div class="skyscraper">🏢</div>
+            </div>
+
+            <!-- Центральная панель -->
+            <div class="center-panel">
+                <!-- Карта недвижимости -->
+                <div class="map-section">
+                    <h2>Карта недвижимости</h2>
+                    <div class="map-container">
+                        <img src="/static/map.png" alt="Карта недвижимости" class="map-image">
+                        <div class="property-overlay" id="property-overlay"></div>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span class="legend-color house"></span>
+                            <span>Дом</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color apartment"></span>
+                            <span>Квартира</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color villa"></span>
+                            <span>Вилла</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color penthouse"></span>
+                            <span>Пентхаус</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Управление заказами -->
+                <div class="functions-section">
+                    <h2>Управление заказами</h2>
+
+                    <!-- Вкладки -->
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="openTab('view-orders')">Просмотр заказов</button>
+                        <button class="tab-button" onclick="openTab('add-order')">Добавить заказ</button>
+                        <button class="tab-button" onclick="openTab('manage-orders')">Управление заказами</button>
+                        <button class="tab-button" onclick="openTab('view-real-estate')">Недвижимость</button>
+                    </div>
+
+                    <!-- Контент вкладок -->
+                    <div class="tab-content">
+                        <!-- Просмотр заказов -->
+                        <div id="view-orders" class="tab-pane active">
+                            <h3>Список всех заказов</h3>
+                            <div class="table-container">
+                                <table id="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Клиент</th>
+                                            <th>Недвижимость</th>
+                                            <th>Заезд</th>
+                                            <th>Выезд</th>
+                                            <th>Стоимость</th>
+                                            <th>Дата создания</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orders-list"></tbody>
+                                </table>
+                            </div>
+                            <button onclick="loadOrders()" class="refresh-btn">Обновить список</button>
+                        </div>
+
+                        <!-- Добавление заказа -->
+                        <div id="add-order" class="tab-pane">
+                            <h3>Создать новый заказ</h3>
+                            <form id="add-order-form" class="order-form">
+                                <div class="form-group">
+                                    <label for="customer-name">Имя клиента:</label>
+                                    <input type="text" id="customer-name" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="real-estate-id">Недвижимость:</label>
+                                    <select id="real-estate-id" required>
+                                        <option value="">Выберите недвижимость</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="check-in-date">Дата заезда:</label>
+                                        <input type="date" id="check-in-date" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="check-out-date">Дата выезда:</label>
+                                        <input type="date" id="check-out-date" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div id="price-preview" class="price-preview">
+                                        Стоимость: <span id="calculated-price">0</span> руб.
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="submit-btn">Создать заказ</button>
+                            </form>
+                        </div>
+
+                        <!-- Управление заказами -->
+                        <div id="manage-orders" class="tab-pane">
+                            <h3>Управление существующими заказами</h3>
+
+                            <div class="management-section">
+                                <div class="form-group">
+                                    <label for="order-id">ID заказа:</label>
+                                    <input type="number" id="order-id" min="1">
+                                </div>
+
+                                <div class="action-buttons">
+                                    <button onclick="getOrderById()" class="action-btn">Найти заказ</button>
+                                    <button onclick="rescheduleOrder()" class="action-btn">Перенести дату</button>
+                                    <button onclick="deleteOrder()" class="action-btn delete">Удалить заказ</button>
+                                </div>
+
+                                <div id="order-details" class="order-details"></div>
+
+                                <div class="reschedule-form" id="reschedule-form" style="display: none;">
+                                    <h4>Перенос заказа</h4>
+                                    <div class="form-group">
+                                        <label for="new-date">Новая дата заезда:</label>
+                                        <input type="date" id="new-date">
+                                    </div>
+                                    <button onclick="confirmReschedule()" class="submit-btn">Подтвердить перенос</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Просмотр недвижимости -->
+                        <div id="view-real-estate" class="tab-pane">
+                            <h3>Доступная недвижимость</h3>
+                            <div class="filters">
+                                <select id="property-type-filter" onchange="loadRealEstate()">
+                                    <option value="">Все типы</option>
+                                    <option value="Дом">Дом</option>
+                                    <option value="Квартира">Квартира</option>
+                                    <option value="Вилла">Вилла</option>
+                                    <option value="Пентхаус">Пентхаус</option>
+                                </select>
+
+                                <select id="availability-filter" onchange="loadRealEstate()">
+                                    <option value="">Все</option>
+                                    <option value="false">Только свободные</option>
+                                    <option value="true">Только занятые</option>
+                                </select>
+                            </div>
+
+                            <div class="real-estate-grid" id="real-estate-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правые небоскребы -->
+            <div class="side-panel right">
+                <div class="skyscraper">🏗️</div>
+                <div class="skyscraper">🏬</div>
+                <div class="skyscraper">🌃</div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <footer class="footer">
+            <p>© 2024 КИБА - Система управления арендой недвижимости</p>
+            <p>API: <span id="api-status">Не подключено</span></p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="message-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3 id="modal-title"></h3>
+            <p id="modal-message"></p>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

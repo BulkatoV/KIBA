@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Базы данных
+*.db
+*.db-journal
+*.sqlite3
+test_*.db
+
+# Тесты
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Операционные системы
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Логи
+*.log
+
+# Временные файлы
+temp/
+tmp/

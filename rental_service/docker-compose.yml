@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./static:/app/static
+      - ./rental_service.db:/app/rental_service.db
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./rental_service.db
+    restart: unless-stopped
